@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>まちつなマップ（試作）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#163246; --teal:#1b867d; --teal-soft:#dff1ee; --amber:#e9ad4c; --red:#c0433f;
+    --bg:#f5f7f8; --card:#fff; --text:#1d2b36; --muted:#66737d; --line:#e3e8eb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:520px;margin:0 auto;padding-bottom:40px}
+  header{background:var(--navy);color:#fff;padding:18px 18px 16px;position:relative}
+  header::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--teal)}
+  .brand{font-size:11px;letter-spacing:.08em;color:#9fd8d1;font-weight:700}
+  h1{margin:6px 0 2px;font-size:24px;line-height:1.3}
+  .sub{font-size:13px;color:#cfe3e0}
+  .notice{margin:12px 14px 0;background:#fff6e3;border:1px solid #f1d9a6;color:#7a5a17;border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.5}
+
+  .progress{margin:12px 14px 0;background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .progress-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+  .progress-top span{color:var(--teal)}
+  .bar{height:8px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+  .stamps{display:flex;gap:6px;margin-top:10px}
+  .stamp{flex:1;height:30px;border-radius:8px;border:1.5px dashed #c9d3d8;display:grid;place-items:center;font-size:14px;color:#b8c3c9}
+  .stamp.on{border:none;background:var(--teal);color:#fff}
+
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 14px 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:99px;padding:7px 14px;font-size:13px;font-family:inherit;cursor:pointer}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+  .map{margin:8px 14px 0;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .map svg{display:block;width:100%;height:auto}
+  .pin{cursor:pointer;transition:opacity .2s}
+  .pin.dim{opacity:.18}
+  .pin circle.halo{opacity:0}
+  .pin.sel circle.halo{opacity:.25}
+  .map-cap{font-size:11px;color:var(--muted);padding:6px 12px 10px}
+
+  .list{padding:6px 14px 0}
+  .list h2{font-size:15px;margin:14px 2px 8px}
+  .item{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;border:2px solid transparent;width:100%;text-align:left;font-family:inherit;color:inherit}
+  .item.sel{border-color:var(--teal)}
+  .ico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px}
+  .item b{display:block;font-size:15px}
+  .item small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-right:4px;vertical-align:1px}
+  .done-badge{margin-left:auto;flex:none;font-size:11px;font-weight:700;color:var(--teal)}
+
+  .sheet-bg{position:fixed;inset:0;background:rgba(10,25,35,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+  .sheet-bg.open{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#fff;border-radius:20px 20px 0 0;padding:10px 18px 24px;transform:translateY(105%);transition:transform .25s ease;z-index:11;max-height:88vh;overflow-y:auto}
+  .sheet.open{transform:none}
+  .grab{width:40px;height:5px;background:#d5dde1;border-radius:99px;margin:0 auto 12px}
+  .sheet h3{margin:6px 0 4px;font-size:20px}
+  .meta{font-size:13px;color:var(--muted);line-height:1.7;margin:8px 0}
+  .meta div{display:flex;gap:8px}
+  .meta div span:first-child{flex:none;width:46px;color:var(--text);font-weight:500}
+  .desc{font-size:14px;line-height:1.75;margin:10px 0}
+  .challenge{background:var(--teal-soft);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;margin:10px 0}
+  .challenge b{color:var(--teal)}
+  .btn{display:block;width:100%;border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;text-align:center;text-decoration:none}
+  .btn.primary{background:var(--teal);color:#fff}
+  .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line);margin-top:8px}
+  .btn.amber{background:var(--amber);color:#3d2a05;margin-top:8px}
+  .btn:disabled{opacity:.5}
+  form{margin-top:6px}
+  label{display:block;font-size:13px;font-weight:500;margin:10px 0 4px}
+  input,select{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
+  .check{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted);margin:12px 0}
+  .check input{width:auto;margin-top:2px}
+  .ok{text-align:center;padding:16px 0 6px}
+  .ok .big{font-size:42px}
+  .ok p{font-size:14px;line-height:1.7}
+  .stars{display:flex;gap:6px;justify-content:center;margin:6px 0}
+  .stars button{font-size:28px;background:none;border:none;cursor:pointer;color:#cdd5da;padding:0 2px}
+  .stars button.on{color:var(--amber)}
+  .howto{margin:12px 14px 0;background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .howto summary{font-size:13px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+  .howto summary::after{content:"＋";color:var(--teal)}
+  .howto[open] summary::after{content:"－"}
+  .howto ol{margin:10px 0 2px;padding-left:20px;font-size:13px;line-height:1.8}
+  .ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .rung{border-radius:10px;padding:8px 6px;text-align:center;font-size:11px;line-height:1.4;background:#f1f4f6;color:var(--muted)}
+  .rung .em{font-size:20px;display:block}
+  .rung b{display:block;font-size:11px;color:var(--text)}
+  .rung.got{background:var(--teal-soft);color:var(--teal)}
+  .rung.ready{background:#fff3d9;color:#8a6010;outline:2px solid var(--amber)}
+  .claim{margin-top:10px}
+  .code{margin-top:10px;display:flex;align-items:center;gap:8px;background:#f1f4f6;border-radius:10px;padding:8px 10px;font-size:12px}
+  .code b{font-size:15px;letter-spacing:.06em;color:var(--navy)}
+  .code button{margin-left:auto;border:none;background:var(--navy);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-family:inherit;cursor:pointer}
+  .reward-line{font-size:12px;margin-top:6px;color:#7a5a17}
+  .ticket{border:2px dashed var(--amber);border-radius:14px;padding:16px;text-align:center;margin:6px 0 10px;background:#fffaf0}
+  .ticket .big{font-size:40px}
+  .ticket h4{margin:4px 0;font-size:18px}
+  .ticket p{margin:4px 0;font-size:13px;color:var(--muted)}
+  .ticket .time{font-size:12px;color:var(--navy);font-weight:700}
+  .hint{font-size:11px;color:var(--muted);margin-top:4px}
+  footer{font-size:11px;color:var(--muted);text-align:center;padding:20px 20px 0;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">NISSHIN SHINKIN BANK ｜ まちつな号</div>
+    <h1>まちつなマップ</h1>
+    <div class="sub">明石駅から歩いて行ける、地域の「参加できる」こと</div>
+  </header>
+
+  <div class="notice">⚠️ 試作版です。掲載内容はすべて<b>サンプル</b>で、実際の募集ではありません。掲載先の許可を得た情報に差し替えてください。</div>
+
+  <section class="progress" aria-label="まちつなチャレンジ">
+    <div class="progress-top">🎯 まちつなチャレンジ <span id="pcount">0 / 5</span></div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="stamps" id="stamps"></div>
+    <div class="ladder" id="ladder"></div>
+    <div class="claim" id="claim"></div>
+    <div class="code">あなたの友だちコード <b id="myCode"></b><button id="copyCode">コピー</button></div>
+    <div class="hint">友だちが登録時にこのコードを入れて一緒に参加すると、協力店で<b>2人とも10%OFF</b></div>
+  </section>
+
+  <details class="howto">
+    <summary>チャレンジのあそび方</summary>
+    <ol>
+      <li>マップから行きたい場所を選ぶ</li>
+      <li>参加登録する（友だちコードがあれば入力）</li>
+      <li>現地で小さな「お題」をクリアする</li>
+      <li>「参加した！」から感想を共有 → スタンプ獲得</li>
+      <li>ごほうび画面をスタッフ・お店に見せて受け取る</li>
+    </ol>
+  </details>
+
+  <nav class="chips" id="chips"></nav>
+
+  <div class="map">
+    <svg id="map" viewBox="0 0 360 250" role="img" aria-label="明石駅周辺の簡易マップ">
+      <rect width="360" height="250" fill="#eef3ef"/>
+      <!-- park -->
+      <path d="M95 18 Q150 6 205 20 L210 78 Q150 88 92 76 Z" fill="#cfe6d3"/>
+      <text x="150" y="38" font-size="9" fill="#4d7a57" text-anchor="middle">明石公園</text>
+      <!-- sea -->
+      <path d="M0 200 Q60 188 120 196 T240 192 T360 186 L360 250 L0 250 Z" fill="#cfe2ef"/>
+      <text x="40" y="232" font-size="9" fill="#5a7f99">明石海峡</text>
+      <!-- roads -->
+      <path d="M0 150 L360 140" stroke="#fff" stroke-width="6"/>
+      <path d="M150 90 L160 196" stroke="#fff" stroke-width="5"/>
+      <!-- JR line -->
+      <path d="M0 104 L360 96" stroke="#7d8a93" stroke-width="3"/>
+      <path d="M0 104 L360 96" stroke="#fff" stroke-width="1.2" stroke-dasharray="6 6"/>
+      <text x="320" y="90" font-size="8" fill="#5f6c75">JR線</text>
+      <!-- station -->
+      <rect x="132" y="94" width="40" height="14" rx="3" fill="#163246"/>
+      <text x="152" y="104" font-size="8" fill="#fff" text-anchor="middle" font-weight="700">明石駅</text>
+      <text x="300" y="112" font-size="8" fill="#5f6c75">人丸前 →</text>
+      <g id="pins"></g>
+    </svg>
+    <div class="map-cap">※位置関係を示す簡易図です。正確な場所は各詳細の「地図アプリで開く」から確認できます。</div>
+  </div>
+
+  <section class="list">
+    <h2 id="listTitle">参加できること</h2>
+    <div id="items"></div>
+  </section>
+
+  <footer>にっしん まちつな号｜企画提案・検証用の試作<br>発見 → 比較 → 登録 → 参加 → 共有</footer>
+</div>
+
+<div class="sheet-bg" id="bg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+
+<script>
+const CATS = {
+  shop:  {label:"お店", color:"#1b867d", bg:"#dff1ee", icon:"🛍️"},
+  event: {label:"イベント", color:"#c98a1c", bg:"#fbefd8", icon:"🎪"},
+  vol:   {label:"ボランティア", color:"#c0433f", bg:"#f8e1e0", icon:"🤝"},
+  learn: {label:"学び・交流", color:"#3f6fb5", bg:"#e2ebf8", icon:"💡"}
+};
+
+// SAMPLE DATA — replace with real, permitted listings
+const SPOTS = [
+  {id:"s1", cat:"shop", name:"魚の棚商店街 お店めぐり", place:"魚の棚商店街（明石駅南）", x:150, y:128,
+   when:"いつでも（営業時間内）", time:"30〜60分", fee:"買い物代のみ", who:"だれでも",
+   desc:"明石の台所と呼ばれる商店街。お店の人に“おすすめ”を聞いて、学生向けの一品を見つけよう。",
+   challenge:"お店の人と話して、おすすめを1つ聞く", maps:"魚の棚商店街 明石"},
+  {id:"s2", cat:"vol", name:"公園の清掃ボランティア", place:"明石公園", x:118, y:56,
+   when:"日程確認中（サンプル）", time:"約2時間", fee:"無料", who:"大学生・初参加OK（想定）",
+   desc:"地域の団体と一緒に公園をきれいにする活動（サンプル）。軍手などの持ち物は事前に確認。",
+   challenge:"活動に参加し、一緒に参加した人と1人話す", maps:"明石公園"},
+  {id:"s3", cat:"learn", name:"天文科学館 見学＋感想シェア", place:"明石市立天文科学館", x:296, y:76,
+   when:"開館日（要確認）", time:"約90分", fee:"入館料（要確認）", who:"だれでも",
+   desc:"日本標準時の子午線上にある科学館。展示を見て、明石ならではの発見を1つ持ち帰ろう。",
+   challenge:"「明石ならでは」の発見を1つ共有する", maps:"明石市立天文科学館"},
+  {id:"s4", cat:"event", name:"駅前の地域イベント", place:"明石駅前エリア", x:200, y:120,
+   when:"日程確認中（サンプル）", time:"自由", fee:"無料（想定）", who:"だれでも",
+   desc:"駅前で行われる地域イベントの例（サンプル）。実際の開催情報は主催者の公式情報で確認。",
+   challenge:"出店者や主催者に1つ質問してみる", maps:"明石駅"},
+  {id:"s5", cat:"vol", name:"海岸の清掃活動", place:"大蔵海岸", x:248, y:176,
+   when:"日程確認中（サンプル）", time:"約1.5時間", fee:"無料", who:"大学生・初参加OK（想定）",
+   desc:"海岸のごみを拾う活動の例（サンプル）。天候による中止・安全の注意事項を主催者に確認。",
+   challenge:"拾ったごみの種類を1つ記録して共有する", maps:"大蔵海岸 明石"}
+];
+
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem("machitsuna")||"{}"); }catch(e){ return {}; } },
+  set(v){ try{ localStorage.setItem("machitsuna", JSON.stringify(v)); }catch(e){} }
+};
+let state = Object.assign({reg:{}, done:{}, claimed:{}, code:null}, store.get());
+if(!state.code){ state.code = "MT-" + Math.random().toString(36).slice(2,6).toUpperCase(); store.set(state); }
+
+// Reward ladder (MVP version)
+const REWARDS = [
+  {id:"r1", need:1, em:"🐙", name:"オリジナルステッカー", note:"1か所クリア"},
+  {id:"r2", need:2, em:"🎁", name:"明石の小さなおみやげ", note:"2か所クリア（例：たこせんべい・明石のり）"},
+  {id:"r5", need:5, em:"📜", name:"参加証明書", note:"5か所コンプリート"}
+];
+// Spot-level perk (requires each spot's agreement)
+const PERK = {
+  shop:"友だちと参加で2人とも10%OFF（協力店のみ）",
+  event:"参加でステッカー＋友だちと一緒ならおまけあり（主催者と調整）",
+  vol:"参加でステッカー（友だちと参加すると2人分）",
+  learn:"参加でステッカー"
+};
+let filter = "all", selected = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function renderChips(){
+  const opts = [["all","すべて"], ...Object.entries(CATS).map(([k,v])=>[k, v.icon+" "+v.label])];
+  $("chips").innerHTML = opts.map(([k,l]) => `<button class="chip ${filter===k?"on":""}" data-f="${k}">${l}</button>`).join("");
+  $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+}
+
+function renderPins(){
+  $("pins").innerHTML = SPOTS.map(s => {
+    const c = CATS[s.cat], dim = filter!=="all" && filter!==s.cat;
+    return `<g class="pin ${dim?"dim":""} ${selected===s.id?"sel":""}" data-id="${s.id}" transform="translate(${s.x},${s.y})">
+      <circle class="halo" r="16" fill="${c.color}"/>
+      <path d="M0 0 C-9 -10 -9 -22 0 -22 C9 -22 9 -10 0 0 Z" fill="${c.color}" stroke="#fff" stroke-width="1.5"/>
+      <circle cy="-14" r="3.5" fill="#fff"/>
+      ${state.done[s.id] ? `<circle cx="7" cy="-21" r="5" fill="#fff"/><text x="7" y="-18.5" font-size="7" text-anchor="middle" fill="${c.color}">✓</text>`:""}
+    </g>`;
+  }).join("");
+  $("pins").querySelectorAll(".pin").forEach(p => p.onclick = () => openSheet(p.dataset.id));
+}
+
+function renderList(){
+  const list = SPOTS.filter(s => filter==="all" || s.cat===filter);
+  $("listTitle").textContent = `参加できること（${list.length}件）`;
+  $("items").innerHTML = list.map(s => {
+    const c = CATS[s.cat];
+    const status = state.done[s.id] ? "✓ 参加済み" : state.reg[s.id] ? "登録済み" : "";
+    return `<button class="item ${selected===s.id?"sel":""}" data-id="${s.id}">
+      <div class="ico" style="background:${c.bg}">${c.icon}</div>
+      <div><span class="tag" style="background:${c.bg};color:${c.color}">${c.label}</span><span class="tag" style="background:#eef1f3;color:#66737d">サンプル</span>
+        <b>${esc(s.name)}</b><small>${esc(s.place)}・${esc(s.time)}</small></div>
+      ${status?`<div class="done-badge">${status}</div>`:""}
+    </button>`;
+  }).join("");
+  $("items").querySelectorAll(".item").forEach(b => b.onclick = () => openSheet(b.dataset.id));
+}
+
+function renderProgress(){
+  const n = Object.keys(state.done).length;
+  $("pcount").textContent = `${n} / ${SPOTS.length}`;
+  $("pbar").style.width = (n/SPOTS.length*100)+"%";
+  $("stamps").innerHTML = SPOTS.map(s => `<div class="stamp ${state.done[s.id]?"on":""}">${state.done[s.id]?CATS[s.cat].icon:"・"}</div>`).join("");
+  $("ladder").innerHTML = REWARDS.map(r => {
+    const cls = state.claimed[r.id] ? "got" : n >= r.need ? "ready" : "";
+    const label = state.claimed[r.id] ? "受け取り済み" : n >= r.need ? "受け取れます！" : `あと${r.need-n}か所`;
+    return `<div class="rung ${cls}"><span class="em">${r.em}</span><b>${r.name}</b>${r.need}か所<br>${label}</div>`;
+  }).join("");
+  const ready = REWARDS.filter(r => n >= r.need && !state.claimed[r.id]);
+  $("claim").innerHTML = ready.length ? `<button class="btn amber" id="claimBtn">🎁 ごほうびを受け取る（${ready.length}）</button>` : "";
+  if(ready.length) $("claimBtn").onclick = () => openReward(ready[0]);
+  $("myCode").textContent = state.code;
+}
+
+$("copyCode").onclick = async () => {
+  try{ await navigator.clipboard.writeText(state.code); $("copyCode").textContent = "コピー済み"; }
+  catch(e){ $("copyCode").textContent = state.code; }
+  setTimeout(()=>{ $("copyCode").textContent = "コピー"; }, 1500);
+};
+
+function rewardView(r){
+  const now = new Date();
+  const t = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  return `<h3>ごほうび引換画面</h3>
+    <div class="ticket"><div class="big">${r.em}</div><h4>${r.name}</h4>
+      <p>${r.note}</p><p>友だちコード：${state.code}</p><div class="time">表示時刻 ${t}</div></div>
+    <div class="hint" style="text-align:center;margin-bottom:10px">この画面をスタッフ・お店の方に見せてください。<br>受け取ったら、スタッフが下のボタンを押します。</div>
+    <button class="btn primary" id="gotIt">スタッフ確認：受け取り済みにする</button>
+    <button class="btn ghost" id="later">あとで受け取る</button>`;
+}
+function openReward(r){
+  $("sheetBody").innerHTML = rewardView(r);
+  $("sheet").classList.add("open"); $("bg").classList.add("open");
+  $("gotIt").onclick = () => { state.claimed[r.id] = Date.now(); store.set(state); closeSheet(); };
+  $("later").onclick = closeSheet;
+}
+
+function render(){ renderChips(); renderPins(); renderList(); renderProgress(); }
+
+function detailView(s){
+  const c = CATS[s.cat];
+  const reg = state.reg[s.id], done = state.done[s.id];
+  const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.maps);
+  return `<span class="tag" style="background:${c.bg};color:${c.color}">${c.icon} ${c.label}</span><span class="tag" style="background:#eef1f3;color:#66737d">サンプル</span>
+    <h3>${esc(s.name)}</h3>
+    <div class="meta">
+      <div><span>場所</span><span>${esc(s.place)}</span></div>
+      <div><span>日時</span><span>${esc(s.when)}</span></div>
+      <div><span>所要</span><span>${esc(s.time)}</span></div>
+      <div><span>費用</span><span>${esc(s.fee)}</span></div>
+      <div><span>対象</span><span>${esc(s.who)}</span></div>
+    </div>
+    <div class="desc">${esc(s.desc)}</div>
+    <div class="challenge"><b>🎯 お題</b><br>${esc(s.challenge)}
+      <div class="reward-line">🎁 ${PERK[s.cat]}</div></div>
+    ${done ? `<button class="btn ghost" disabled>✓ 参加・共有ずみ</button>`
+      : reg ? `<button class="btn amber" id="doneBtn">参加した！感想を共有する</button>`
+      : `<button class="btn primary" id="regBtn">参加登録する</button>`}
+    <a class="btn ghost" href="${mapUrl}" target="_blank" rel="noopener">📍 地図アプリで開く</a>`;
+}
+
+function regView(s){
+  return `<h3>参加登録</h3><div class="meta">${esc(s.name)}</div>
+    <form id="regForm">
+      <label for="nm">ニックネーム</label><input id="nm" required maxlength="20" placeholder="例：まち太郎">
+      <label for="gr">学年</label>
+      <select id="gr" required><option value="">選んでください</option><option>1年</option><option>2年</option><option>3年</option><option>4年</option><option>大学院</option></select>
+      <label for="how">このマップをどこで知りましたか？</label>
+      <select id="how" required><option value="">選んでください</option><option>QRポスター</option><option>まちつな号（車）</option><option>友だちの紹介</option><option>SNS</option><option>授業・大学</option><option>その他</option></select>
+      <label for="fc">友だちコード（あれば）</label><input id="fc" maxlength="7" placeholder="例：MT-AB12" style="text-transform:uppercase">
+      <div class="check"><input type="checkbox" id="agree" required><label for="agree" style="margin:0;font-weight:400">試作テストのため、回答を検証に使うことに同意します</label></div>
+      <button class="btn primary" type="submit">登録する</button>
+      <button class="btn ghost" type="button" id="back">戻る</button>
+    </form>`;
+}
+
+function doneView(s){
+  return `<h3>参加おつかれさま！</h3><div class="meta">${esc(s.name)}</div>
+    <label>お題はクリアできた？</label>
+    <div class="challenge" style="margin-top:0">🎯 ${esc(s.challenge)}</div>
+    <select id="task"><option value="">選んでください</option><option>クリアした</option><option>少しだけできた</option><option>できなかった</option></select>
+    <label>満足度</label><div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}">★</button>`).join("")}</div>
+    <label>また使いたい？</label>
+    <select id="again"><option value="">選んでください</option><option>ぜひ使いたい</option><option>たぶん使う</option><option>わからない</option><option>使わない</option></select>
+    <label for="memo">ひとこと（チャレンジの結果など）</label><input id="memo" maxlength="80" placeholder="例：おすすめは明石焼きでした">
+    <button class="btn primary" id="saveDone" style="margin-top:14px">共有して完了</button>`;
+}
+
+function openSheet(id){
+  selected = id; render();
+  const s = SPOTS.find(x => x.id===id);
+  $("sheetBody").innerHTML = detailView(s);
+  bindSheet(s);
+  $("sheet").classList.add("open"); $("bg").classList.add("open");
+}
+function closeSheet(){ $("sheet").classList.remove("open"); $("bg").classList.remove("open"); selected=null; render(); }
+$("bg").onclick = closeSheet;
+
+function bindSheet(s){
+  const r = $("regBtn"), d = $("doneBtn");
+  if(r) r.onclick = () => { $("sheetBody").innerHTML = regView(s); bindReg(s); };
+  if(d) d.onclick = () => { $("sheetBody").innerHTML = doneView(s); bindDone(s); };
+}
+function bindReg(s){
+  $("back").onclick = () => { $("sheetBody").innerHTML = detailView(s); bindSheet(s); };
+  $("regForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const fc = $("fc").value.trim().toUpperCase();
+    state.reg[s.id] = {nick:$("nm").value, grade:$("gr").value, how:$("how").value, friend:fc||null, at:Date.now()};
+    store.set(state); render();
+    const friendMsg = fc ? `<br>友だちコード <b>${esc(fc)}</b> で登録しました。<br>一緒に参加すると特典があります。` : `<br>友だちを誘うなら、コード <b>${state.code}</b> を送ってね。`;
+    $("sheetBody").innerHTML = `<div class="ok"><div class="big">✅</div><p><b>登録しました！</b><br>当日、お題をクリアしたら<br>「参加した！」を押してください。${friendMsg}</p></div><button class="btn ghost" id="toDetail">詳細に戻る</button>`;
+    $("toDetail").onclick = () => { $("sheetBody").innerHTML = detailView(s); bindSheet(s); };
+  });
+}
+function bindDone(s){
+  let stars = 0;
+  $("stars").querySelectorAll("button").forEach(b => b.onclick = () => {
+    stars = +b.dataset.v;
+    $("stars").querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.v <= stars));
+  });
+  $("saveDone").onclick = () => {
+    state.done[s.id] = {task:$("task").value, stars, again:$("again").value, memo:$("memo").value, at:Date.now()};
+    store.set(state); render();
+    const n = Object.keys(state.done).length;
+    const ready = REWARDS.filter(r => n >= r.need && !state.claimed[r.id]);
+    const next = REWARDS.find(r => n < r.need);
+    const msg = ready.length ? `<b>${ready[0].em} ${ready[0].name}</b>が受け取れます！`
+      : next ? `あと${next.need-n}か所で<b>${next.em} ${next.name}</b>` : "すべてのごほうびを受け取りました";
+    $("sheetBody").innerHTML = `<div class="ok"><div class="big">🎉</div><p><b>スタンプ獲得！</b>（${n} / ${SPOTS.length}）<br>${msg}</p></div>
+      ${ready.length ? `<button class="btn amber" id="goReward">ごほうび画面を開く</button>` : ""}
+      <button class="btn ${ready.length?"ghost":"primary"}" id="closeIt">マップに戻る</button>`;
+    $("closeIt").onclick = closeSheet;
+    if(ready.length) $("goReward").onclick = () => openReward(ready[0]);
+  };
+}
+
+render();
+</script>
+</body>
+</html>
