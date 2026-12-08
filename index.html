@@ -111,10 +111,10 @@
   <header>
     <div class="brand">NISSHIN SHINKIN BANK ｜ まちつな号</div>
     <h1>まちつなマップ</h1>
-    <div class="sub">明石駅から歩いて行ける、地域の「参加できる」こと</div>
+    <div class="sub">神戸市内で参加できる、地域のこと</div>
   </header>
 
-  <div class="notice">⚠️ 試作版です。掲載内容はすべて<b>サンプル</b>で、実際の募集ではありません。掲載先の許可を得た情報に差し替えてください。</div>
+  <div class="notice">⚠️ 試作版です。掲載内容は公開情報をもとにした<b>掲載候補</b>で、主催者の許可はまだ得ていません。日時は必ず主催者の最新情報で確認してください。</div>
 
   <section class="progress" aria-label="まちつなチャレンジ">
     <div class="progress-top">🎯 まちつなチャレンジ <span id="pcount">0 / 5</span></div>
@@ -140,25 +140,25 @@
   <nav class="chips" id="chips"></nav>
 
   <div class="map">
-    <svg id="map" viewBox="0 0 360 250" role="img" aria-label="明石駅周辺の簡易マップ">
+    <svg id="map" viewBox="0 0 360 250" role="img" aria-label="神戸市の簡易マップ（西区・須磨・中央区・灘区）">
       <rect width="360" height="250" fill="#eef3ef"/>
-      <!-- park -->
-      <path d="M95 18 Q150 6 205 20 L210 78 Q150 88 92 76 Z" fill="#cfe6d3"/>
-      <text x="150" y="38" font-size="9" fill="#4d7a57" text-anchor="middle">明石公園</text>
+      <!-- Rokko mountains -->
+      <path d="M90 20 Q170 0 260 18 Q320 28 360 22 L360 70 Q290 78 230 72 Q160 66 100 74 Z" fill="#cfe6d3"/>
+      <text x="250" y="45" font-size="9" fill="#4d7a57" text-anchor="middle">六甲山</text>
+      <!-- Nishi-ku inland -->
+      <rect x="8" y="30" width="80" height="70" rx="10" fill="#e4efe2"/>
+      <text x="48" y="48" font-size="9" fill="#4d7a57" text-anchor="middle">西区</text>
       <!-- sea -->
-      <path d="M0 200 Q60 188 120 196 T240 192 T360 186 L360 250 L0 250 Z" fill="#cfe2ef"/>
-      <text x="40" y="232" font-size="9" fill="#5a7f99">明石海峡</text>
-      <!-- roads -->
-      <path d="M0 150 L360 140" stroke="#fff" stroke-width="6"/>
-      <path d="M150 90 L160 196" stroke="#fff" stroke-width="5"/>
+      <path d="M0 200 Q50 186 100 178 Q150 172 200 176 Q260 170 300 158 L360 150 L360 250 L0 250 Z" fill="#cfe2ef"/>
+      <text x="200" y="232" font-size="9" fill="#5a7f99">大阪湾</text>
       <!-- JR line -->
-      <path d="M0 104 L360 96" stroke="#7d8a93" stroke-width="3"/>
-      <path d="M0 104 L360 96" stroke="#fff" stroke-width="1.2" stroke-dasharray="6 6"/>
-      <text x="320" y="90" font-size="8" fill="#5f6c75">JR線</text>
-      <!-- station -->
-      <rect x="132" y="94" width="40" height="14" rx="3" fill="#163246"/>
-      <text x="152" y="104" font-size="8" fill="#fff" text-anchor="middle" font-weight="700">明石駅</text>
-      <text x="300" y="112" font-size="8" fill="#5f6c75">人丸前 →</text>
+      <path d="M0 178 Q60 160 100 150 Q160 138 220 132 Q290 122 360 112" stroke="#7d8a93" stroke-width="3" fill="none"/>
+      <path d="M0 178 Q60 160 100 150 Q160 138 220 132 Q290 122 360 112" stroke="#fff" stroke-width="1.2" stroke-dasharray="6 6" fill="none"/>
+      <text x="330" y="106" font-size="8" fill="#5f6c75">JR線</text>
+      <!-- stations -->
+      <rect x="58" y="160" width="34" height="13" rx="3" fill="#163246"/><text x="75" y="169.5" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="700">須磨</text>
+      <rect x="196" y="122" width="36" height="13" rx="3" fill="#163246"/><text x="214" y="131.5" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="700">三ノ宮</text>
+      <rect x="290" y="106" width="30" height="13" rx="3" fill="#163246"/><text x="305" y="115.5" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="700">六甲道</text>
       <g id="pins"></g>
     </svg>
     <div class="map-cap">※位置関係を示す簡易図です。正確な場所は各詳細の「地図アプリで開く」から確認できます。</div>
@@ -185,26 +185,26 @@ const CATS = {
 
 // SAMPLE DATA — replace with real, permitted listings
 const SPOTS = [
-  {id:"s1", cat:"shop", name:"魚の棚商店街 お店めぐり", place:"魚の棚商店街（明石駅南）", x:150, y:128,
-   when:"いつでも（営業時間内）", time:"30〜60分", fee:"買い物代のみ", who:"だれでも",
-   desc:"明石の台所と呼ばれる商店街。お店の人に“おすすめ”を聞いて、学生向けの一品を見つけよう。",
-   challenge:"お店の人と話して、おすすめを1つ聞く", maps:"魚の棚商店街 明石"},
-  {id:"s2", cat:"vol", name:"公園の清掃ボランティア", place:"明石公園", x:118, y:56,
-   when:"日程確認中（サンプル）", time:"約2時間", fee:"無料", who:"大学生・初参加OK（想定）",
-   desc:"地域の団体と一緒に公園をきれいにする活動（サンプル）。軍手などの持ち物は事前に確認。",
-   challenge:"活動に参加し、一緒に参加した人と1人話す", maps:"明石公園"},
-  {id:"s3", cat:"learn", name:"天文科学館 見学＋感想シェア", place:"明石市立天文科学館", x:296, y:76,
-   when:"開館日（要確認）", time:"約90分", fee:"入館料（要確認）", who:"だれでも",
-   desc:"日本標準時の子午線上にある科学館。展示を見て、明石ならではの発見を1つ持ち帰ろう。",
-   challenge:"「明石ならでは」の発見を1つ共有する", maps:"明石市立天文科学館"},
-  {id:"s4", cat:"event", name:"駅前の地域イベント", place:"明石駅前エリア", x:200, y:120,
-   when:"日程確認中（サンプル）", time:"自由", fee:"無料（想定）", who:"だれでも",
-   desc:"駅前で行われる地域イベントの例（サンプル）。実際の開催情報は主催者の公式情報で確認。",
-   challenge:"出店者や主催者に1つ質問してみる", maps:"明石駅"},
-  {id:"s5", cat:"vol", name:"海岸の清掃活動", place:"大蔵海岸", x:248, y:176,
-   when:"日程確認中（サンプル）", time:"約1.5時間", fee:"無料", who:"大学生・初参加OK（想定）",
-   desc:"海岸のごみを拾う活動の例（サンプル）。天候による中止・安全の注意事項を主催者に確認。",
-   challenge:"拾ったごみの種類を1つ記録して共有する", maps:"大蔵海岸 明石"}
+  {id:"s1", cat:"vol", name:"須磨海岸ビーチクリーン", place:"須磨海岸 中央広場（JR須磨駅すぐ）", x:82, y:186,
+   when:"不定期開催（例：2026年12月6日（日）10:00〜）", time:"約2時間", fee:"無料（道具あり、過去の案内による）", who:"だれでも",
+   desc:"NPO法人 神戸海さくらが行う海岸清掃。日程は団体の開催案内・Instagramで確認。",
+   challenge:"拾ったごみの種類を1つ記録して共有する", maps:"須磨海岸 中央広場", link:"https://k-umisakura.com/"},
+  {id:"s2", cat:"vol", name:"灘区の学生ボランティア", place:"灘区内のお祭り・スポーツイベント", x:300, y:96,
+   when:"募集はイベントごと（事前登録制）", time:"イベントによる", fee:"無料", who:"大学生・専門学生（学校・学年・住所不問）",
+   desc:"灘区役所が主催するイベントを手伝う制度。初参加でラバーバンド、10時間以上でTシャツ、交流会・認定証も。",
+   challenge:"一緒に活動した人と1人話す", maps:"灘区役所", link:"https://www.city.kobe.lg.jp/c63604/kuyakusho/nadaku/chikatsu/gakubora.html"},
+  {id:"s3", cat:"event", name:"第32回 神戸ルミナリエ", place:"メリケンパーク・東遊園地・旧居留地", x:222, y:160,
+   when:"2027年1月29日（金）〜2月7日（日）", time:"30分〜1時間", fee:"一部有料（メリケンパーク会場）", who:"だれでも",
+   desc:"阪神・淡路大震災の鎮魂と復興への願いを込めた光の祭典。神戸の歴史を知るきっかけに。",
+   challenge:"震災について、作品や展示から学んだことを1つ共有する", maps:"メリケンパーク", link:"https://kobe-luminarie.jp/"},
+  {id:"s4", cat:"event", name:"南京町 春節祭", place:"南京町（元町）", x:196, y:150,
+   when:"2027年の日程は未発表（2026年は2月17日・21〜23日）", time:"30分〜1時間", fee:"入場無料", who:"だれでも",
+   desc:"旧正月を祝うお祭り。獅子舞や太極拳などの演舞を見られる。",
+   challenge:"お店の人に、春節のおすすめを1つ聞く", maps:"南京町 神戸", link:""},
+  {id:"s5", cat:"learn", name:"日本語教室ボランティア（西区）", place:"西区 岩岡町・伊川谷町・竜が岡など（調整中）", x:48, y:78,
+   when:"2027年1月ごろ〜（応相談）、募集は2027年3月31日まで", time:"開催日による", fee:"無料", who:"資格・経験不問",
+   desc:"公益財団法人PHD協会が立ち上げる、地域に住む外国人のための日本語教室を支える活動。",
+   challenge:"学習者と5分、日本語で会話してみる", maps:"神戸市西区 伊川谷", link:"https://partner.jica.go.jp/Notification/Detail/562"}
 ];
 
 const store = {
@@ -217,7 +217,7 @@ if(!state.code){ state.code = "MT-" + Math.random().toString(36).slice(2,6).toUp
 // Reward ladder (MVP version)
 const REWARDS = [
   {id:"r1", need:1, em:"🐙", name:"オリジナルステッカー", note:"1か所クリア"},
-  {id:"r2", need:2, em:"🎁", name:"明石の小さなおみやげ", note:"2か所クリア（例：たこせんべい・明石のり）"},
+  {id:"r2", need:2, em:"🎁", name:"地元の小さなおみやげ", note:"2か所クリア（例：掲載店のお菓子）"},
   {id:"r5", need:5, em:"📜", name:"参加証明書", note:"5か所コンプリート"}
 ];
 // Spot-level perk (requires each spot's agreement)
@@ -233,7 +233,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function renderChips(){
-  const opts = [["all","すべて"], ...Object.entries(CATS).map(([k,v])=>[k, v.icon+" "+v.label])];
+  const opts = [["all","すべて"], ...Object.entries(CATS).filter(([k])=>SPOTS.some(s=>s.cat===k)).map(([k,v])=>[k, v.icon+" "+v.label])];
   $("chips").innerHTML = opts.map(([k,l]) => `<button class="chip ${filter===k?"on":""}" data-f="${k}">${l}</button>`).join("");
   $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
 }
@@ -259,7 +259,7 @@ function renderList(){
     const status = state.done[s.id] ? "✓ 参加済み" : state.reg[s.id] ? "登録済み" : "";
     return `<button class="item ${selected===s.id?"sel":""}" data-id="${s.id}">
       <div class="ico" style="background:${c.bg}">${c.icon}</div>
-      <div><span class="tag" style="background:${c.bg};color:${c.color}">${c.label}</span><span class="tag" style="background:#eef1f3;color:#66737d">サンプル</span>
+      <div><span class="tag" style="background:${c.bg};color:${c.color}">${c.label}</span><span class="tag" style="background:#eef1f3;color:#66737d">掲載候補</span>
         <b>${esc(s.name)}</b><small>${esc(s.place)}・${esc(s.time)}</small></div>
       ${status?`<div class="done-badge">${status}</div>`:""}
     </button>`;
@@ -312,7 +312,7 @@ function detailView(s){
   const c = CATS[s.cat];
   const reg = state.reg[s.id], done = state.done[s.id];
   const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.maps);
-  return `<span class="tag" style="background:${c.bg};color:${c.color}">${c.icon} ${c.label}</span><span class="tag" style="background:#eef1f3;color:#66737d">サンプル</span>
+  return `<span class="tag" style="background:${c.bg};color:${c.color}">${c.icon} ${c.label}</span><span class="tag" style="background:#eef1f3;color:#66737d">掲載候補</span>
     <h3>${esc(s.name)}</h3>
     <div class="meta">
       <div><span>場所</span><span>${esc(s.place)}</span></div>
@@ -327,7 +327,7 @@ function detailView(s){
     ${done ? `<button class="btn ghost" disabled>✓ 参加・共有ずみ</button>`
       : reg ? `<button class="btn amber" id="doneBtn">参加した！感想を共有する</button>`
       : `<button class="btn primary" id="regBtn">参加登録する</button>`}
-    <a class="btn ghost" href="${mapUrl}" target="_blank" rel="noopener">📍 地図アプリで開く</a>`;
+    <a class="btn ghost" href="${mapUrl}" target="_blank" rel="noopener">📍 地図アプリで開く</a>${s.link ? `<a class="btn ghost" href="${s.link}" target="_blank" rel="noopener">🔗 主催者の情報を見る</a>` : ""}`;
 }
 
 function regView(s){
@@ -353,7 +353,7 @@ function doneView(s){
     <label>満足度</label><div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}">★</button>`).join("")}</div>
     <label>また使いたい？</label>
     <select id="again"><option value="">選んでください</option><option>ぜひ使いたい</option><option>たぶん使う</option><option>わからない</option><option>使わない</option></select>
-    <label for="memo">ひとこと（チャレンジの結果など）</label><input id="memo" maxlength="80" placeholder="例：おすすめは明石焼きでした">
+    <label for="memo">ひとこと（チャレンジの結果など）</label><input id="memo" maxlength="80" placeholder="例：海岸でペットボトルが多かった">
     <button class="btn primary" id="saveDone" style="margin-top:14px">共有して完了</button>`;
 }
 
